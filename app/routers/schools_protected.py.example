@@ -1,0 +1,30 @@
+"""
+Example of protected routes using JWT authentication.
+
+To protect routes, add the authentication dependency:
+    current_user: models.User = Depends(auth.get_current_active_user)
+
+This file is an example - you can apply the same pattern to any router.
+"""
+from fastapi import APIRouter, Depends, HTTPException
+from sqlalchemy.orm import Session
+
+from app import models, auth
+from app.database import get_db
+from app.routers import schools
+
+# Create a new router or use the existing one
+router = APIRouter(prefix="/schools", tags=["schools"])
+
+# Example: Protected endpoint that requires authentication
+@router.get("/protected")
+def get_protected_schools(
+    current_user: models.User = Depends(auth.get_current_active_user),
+    db: Session = Depends(get_db)
+):
+    """
+    Example of a protected endpoint.
+    Only authenticated users can access this.
+    """
+    # Your protected logic here
+    return {"message": f"Hello {current_user.username}, this is a protected endpoint"}
